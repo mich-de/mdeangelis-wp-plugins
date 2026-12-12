@@ -398,3 +398,28 @@ function mhs_sec_audit_check_dns_dkim( string $domain ): array {
 				'id'       => 'dns_dkim',
 				'category' => 'dns',
 				'title'    => 'Firma Email DKIM (F-08)',
+				'status'   => 'pass',
+				'severity' => 'medium',
+				'summary'  => sprintf( 'Trovati %d selettori DKIM pubblicati per %s.', count( $found ), $domain ),
+				'evidence' => implode( ' | ', $found ),
+				'ref'      => 'F-08',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'dns_dkim',
+			'category'    => 'dns',
+			'title'       => 'Firma Email DKIM (F-08)',
+			'status'      => 'warn',
+			'severity'    => 'low',
+			'summary'     => 'Nessun selettore DKIM rilevato tra quelli comuni (selector1, selector2, mandrill, k1, google, default).',
+			'evidence'    => 'Selettori interrogati: ' . implode( ', ', $selectors ),
+			'target'      => 'Pannello DNS esterno (' . $domain . ')',
+			'remediation' => 'Pubblica il record DKIM fornito dal provider email (es. Microsoft 365: selector1/selector2._domainkey) così i messaggi inviati dal dominio risultano firmati e allineati a DMARC.',
+			'verify'      => 'dig TXT selector1._domainkey.' . $domain . ' deve restituire un record con v=DKIM1. Nessun avviso di autenticazione fallita nei messaggi inviati.',
+			'ref'         => 'F-08',
+		)
+	);
+}

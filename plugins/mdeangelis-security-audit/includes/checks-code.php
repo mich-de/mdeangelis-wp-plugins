@@ -361,7 +361,10 @@ function mhs_sec_audit_check_code_dangerous_php_sinks(): array {
 	}
 
 	$danger_pattern = '/\b(eval|assert|shell_exec|passthru|proc_open|popen|pcntl_exec|create_function)\s*\(/i';
+	$input_pattern  = '/\$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\s*\[/';
 	$hits           = array();
+	$risky          = 0;
+	$total_sinks    = 0;
 	$scanned        = 0;
 
 	foreach ( $roots as $root ) {
@@ -378,10 +381,23 @@ function mhs_sec_audit_check_code_dangerous_php_sinks(): array {
 				}
 				++$scanned;
 				$src = (string) file_get_contents( $file->getPathname() );
-				if ( preg_match_all( $danger_pattern, $src, $m ) ) {
-					$rel    = str_replace( ABSPATH, '', $file->getPathname() );
-					$funcs  = array_unique( array_map( 'strtolower', $m[1] ) );
-					$hits[] = $rel . ' (' . implode( ', ', $funcs ) . ')';
+				if ( preg_match_all( $danger_pattern, $src, $m, PREG_OFFSET_CAPTURE ) ) {
+					$rel   = str_replace( ABSPATH, '', $file->getPathname() );
+					$sinks = array();
+					foreach ( $m[0] as $idx => $match ) {
+						$func    = strtolower( (string) $m[1][ $idx ][0] );
+						$line    = 1 + substr_count( substr( $src, 0, (int) $match[1] ), "\n" );
+						$sinks[] = $rel . ':' . $line . ':' . $func;
+					}
+					$unsafe = (bool) preg_match( $input_pattern, $src ) || false !== strpos( $src, 'base64_decode' );
+					if ( $unsafe ) {
+						++$risky;
+					}
+					$total_sinks += count( $sinks );
+					$hits[]       = array(
+						'sinks'  => implode( ', ', array_unique( $sinks ) ),
+						'unsafe' => $unsafe,
+					);
 				}
 			}
 		} catch ( Exception $e ) {
@@ -398,3 +414,141 @@ function mhs_sec_audit_check_code_dangerous_php_sinks(): array {
 				'status'   => 'pass',
 				'severity' => 'high',
 				'summary'  => sprintf( 'Nessuna chiamata a eval/shell_exec/passthru/proc_open nei %d file PHP di tema e plugin custom.', $scanned ),
+				'evidence' => sprintf( 'File PHP scansionati: %d (tema %s + plugin mdeangelis-*).', $scanned, basename( get_stylesheet_directory() ) ),
+				'target'   => 'wp-content/themes/<tema attivo>, wp-content/plugins/mdeangelis-*',
+				'ref'      => 'F-11',
+			)
+		);
+	}
+
+	$evidence = array();
+	foreach ( array_slice( $hits, 0, 10 ) as $hit ) {
+		$evidence[] = $hit['sinks'] . ( $hit['unsafe'] ? ' [input utente / base64_decode]' : '' );
+	}
+
+	if ( $risky > 0 ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'          => 'code_php_dangerous_sinks',
+				'category'    => 'code',
+				'title'       => 'Scansione funzioni PHP pericolose / backdoor (OWASP A03)',
+				'status'      => 'fail',
+				'severity'    => 'high',
+				'summary'     => sprintf( 'Rilevate %d chiamate a funzioni PHP pericolose in %d file, di cui %d accoppiate a input utente o base64_decode: possibile backdoor o esecuzione di codice non autorizzata.', $total_sinks, count( $hits ), $risky ),
+				'evidence'    => implode( ' | ', $evidence ),
+				'target'      => 'wp-content/themes/<tema attivo>, wp-content/plugins/mdeangelis-*',
+				'remediation' => 'Elimina eval/assert/create_function e le chiamate shell_exec/passthru/proc_open/popen: usa le API WordPress (wp_safe_remote_*, WP_Filesystem) e sanifica ogni input con sanitize_* o absint prima di passarlo al sistema.',
+				'verify'      => 'Ripeti la scansione dopo la bonifica: nessuna occorrenza di eval, shell_exec, passthru, proc_open o base64_decode nei file PHP di tema e plugin custom.',
+				'ref'         => 'F-11',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'code_php_dangerous_sinks',
+			'category'    => 'code',
+			'title'       => 'Scansione funzioni PHP pericolose / backdoor (OWASP A03)',
+			'status'      => 'warn',
+			'severity'    => 'high',
+			'summary'     => sprintf( 'Rilevate %d chiamate a funzioni PHP pericolose in %d file, senza input utente diretto: verificare manualmente se sono falsi positivi.', $total_sinks, count( $hits ) ),
+			'evidence'    => implode( ' | ', $evidence ),
+			'target'      => 'wp-content/themes/<tema attivo>, wp-content/plugins/mdeangelis-*',
+			'remediation' => 'Sostituisci o incapsula le chiamate a eval/assert/shell_exec/passthru/proc_open; se sono legittime, documentale e limita gli argomenti a valori interni non manipolabili.',
+			'verify'      => 'Ispeziona i file elencati e conferma che nessun argomento dipenda da richieste HTTP dell’utente.',
+			'ref'         => 'F-11',
+		)
+	);
+}
+
+/**
+ * Check C-06: Rogue PHP files dropped inside wp-content/uploads (webshell / upload non filtrato).
+ *
+ * @return array<string,mixed>
+ */
+function mhs_sec_audit_check_uploads_rogue_php(): array {
+	$uploads   = WP_CONTENT_DIR . '/uploads';
+	$max_files = 2000;
+	$max_depth = 5;
+	$exts      = array( 'php', 'phtml', 'phar', 'php5', 'php7', 'pht' );
+
+	if ( ! is_dir( $uploads ) || ! is_readable( $uploads ) || ! class_exists( 'RecursiveDirectoryIterator' ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'code_uploads_rogue_php',
+				'category' => 'code',
+				'title'    => 'File PHP abusivi dentro wp-content/uploads (C-06)',
+				'status'   => 'skip',
+				'severity' => 'high',
+				'summary'  => 'Cartella wp-content/uploads assente o non leggibile: scansione non eseguibile.',
+				'evidence' => 'Percorso verificato: ' . $uploads,
+				'target'   => 'wp-content/uploads',
+				'ref'      => 'F-11',
+			)
+		);
+	}
+
+	$hits    = array();
+	$scanned = 0;
+
+	// Read-only scan: the files are only listed, never executed or included.
+	try {
+		$it = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $uploads, FilesystemIterator::SKIP_DOTS ),
+			RecursiveIteratorIterator::SELF_FIRST
+		);
+		$it->setMaxDepth( $max_depth );
+		foreach ( $it as $file ) {
+			if ( ++$scanned > $max_files ) {
+				break;
+			}
+			$rel = str_replace( $uploads, '', str_replace( '\\', '/', (string) $file->getPathname() ) );
+			if ( preg_match( '#(^|/)(cache|\.git)(/|$)#', $rel ) ) {
+				continue;
+			}
+			if ( ! $file->isFile() ) {
+				continue;
+			}
+			$ext = strtolower( pathinfo( $file->getFilename(), PATHINFO_EXTENSION ) );
+			if ( ! in_array( $ext, $exts, true ) ) {
+				continue;
+			}
+			$hits[] = sprintf( 'uploads%s (%d byte)', $rel, (int) $file->getSize() );
+		}
+	} catch ( Exception $e ) {
+		// Sottocartelle non leggibili: si prosegue con quanto raccolto.
+	}
+
+	if ( empty( $hits ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'code_uploads_rogue_php',
+				'category' => 'code',
+				'title'    => 'File PHP abusivi dentro wp-content/uploads (C-06)',
+				'status'   => 'pass',
+				'severity' => 'high',
+				'summary'  => sprintf( 'Nessun file PHP eseguibile trovato nei %d file scansionati in wp-content/uploads (profondità massima %d).', $scanned, $max_depth ),
+				'evidence' => 'Estensioni controllate: ' . implode( ', ', $exts ) . '. Cartelle cache e .git escluse.',
+				'target'   => 'wp-content/uploads',
+				'ref'      => 'F-11',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'code_uploads_rogue_php',
+			'category'    => 'code',
+			'title'       => 'File PHP abusivi dentro wp-content/uploads (C-06)',
+			'status'      => 'fail',
+			'severity'    => 'high',
+			'summary'     => sprintf( 'Trovati %d file eseguibili (php/phtml/phar/php5/php7/pht) in wp-content/uploads su %d file scansionati: possibile webshell o upload non filtrato.', count( $hits ), $scanned ),
+			'evidence'    => implode( ' | ', array_slice( $hits, 0, 10 ) ),
+			'target'      => 'wp-content/uploads',
+			'remediation' => 'Blocca l’esecuzione PHP in uploads/ applicando il fix write_uploads_htaccess e rimuovi manualmente i file elencati dopo averne ispezionato il contenuto.',
+			'verify'      => 'Dopo il fix richiedi /wp-content/uploads/<file>.php e verifica la risposta 403, poi rilancia l’audit e conferma zero file PHP in uploads/.',
+			'fix_id'      => 'write_uploads_htaccess',
+			'ref'         => 'F-11',
+		)
+	);
+}

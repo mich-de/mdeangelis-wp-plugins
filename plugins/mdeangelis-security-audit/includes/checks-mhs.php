@@ -381,20 +381,276 @@ function mhs_sec_audit_check_mcp_limits(): array {
 }
 
 /**
- * Check 23: Runtime hardening controls (XML-RPC filter, atomic rate limiter, security module).
+ * Check 24: Runtime hardening controls (XML-RPC filter, atomic rate limiter, security module).
  *
  * @return array<string,mixed>
  */
 function mhs_sec_audit_check_runtime_hardening(): array {
-	$xmlrpc_enabled = (bool) apply_filters( 'xmlrpc_enabled', true );
-	$has_sec_hdrs   = function_exists( 'sms_security_headers' );
-	$has_atomic_rl  = function_exists( 'sms_rate_limit_increment' );
-	$mu_hardening   = file_exists( WPMU_PLUGIN_DIR . '/mhs-hardening.php' );
+	$mu_file      = WPMU_PLUGIN_DIR . '/mhs-hardening.php';
+	$mu_hardening = file_exists( $mu_file );
+	$mu_size      = $mu_hardening ? (int) filesize( $mu_file ) : 0;
+	$mu_nonempty  = $mu_size > 0;
+	$mu_src       = $mu_nonempty ? (string) file_get_contents( $mu_file ) : '';
+
+	$has_sec_hdrs  = function_exists( 'sms_security_headers' );
+	$has_atomic_rl = function_exists( 'sms_rate_limit_increment' );
+
+	// XML-RPC disabilitato tramite l’hook xmlrpc_enabled (F-14).
+	$xmlrpc_hooked = (bool) has_filter( 'xmlrpc_enabled' );
+	$xmlrpc_value  = (bool) apply_filters( 'xmlrpc_enabled', true );
+	$xmlrpc_off    = $xmlrpc_hooked && ! $xmlrpc_value;
+
+	// Rate limiter: hook registrato con nome riconoscibile o definizione nel mu-plugin (F-14).
+	$rate_hits = array();
+	global $wp_filter;
+	if ( ! empty( $wp_filter ) && is_array( $wp_filter ) ) {
+		foreach ( array_keys( $wp_filter ) as $hook_name ) {
+			$hook_name = (string) $hook_name;
+			if ( false !== strpos( $hook_name, 'rate_limit' ) || false !== strpos( $hook_name, 'mhs_rate' ) ) {
+				$rate_hits[] = 'hook:' . $hook_name;
+			}
+		}
+	}
+	if ( '' !== $mu_src && preg_match( '/rate_limit|mhs_rate/i', $mu_src ) ) {
+		$rate_hits[] = 'mu-plugin:mhs-hardening.php';
+	}
+	if ( $has_atomic_rl ) {
+		$rate_hits[] = 'function:sms_rate_limit_increment';
+	}
+	$has_rate_limiter = ! empty( $rate_hits );
 
 	$evidence = sprintf(
-		'xmlrpc_enabled=%s | sms_security_headers=%s | sms_rate_limit_increment=%s | mu-plugins/mhs-hardening.php=%s',
-		$xmlrpc_enabled ? 'true' : 'false',
+		'xmlrpc_enabled=%s (filtro: %s) | sms_security_headers=%s | rate limiter=%s | mu-plugins/mhs-hardening.php=%s (%d byte)',
+		$xmlrpc_value ? 'true' : 'false',
+		$xmlrpc_hooked ? 'registrato' : 'assente',
 		$has_sec_hdrs ? 'ok' : 'no',
-		$has_atomic_rl ? 'ok' : 'no',
-		$mu_hardening ? 'presente' : 'assente'
+		$has_rate_limiter ? implode( ', ', array_slice( $rate_hits, 0, 3 ) ) : 'assente',
+		$mu_hardening ? ( $mu_nonempty ? 'presente' : 'vuoto' ) : 'assente',
+		$mu_size
 	);
+
+	// Nessun segnale ispezionabile: mu-plugin e filtri di hardening tutti assenti.
+	if ( ! $mu_hardening && ! $xmlrpc_hooked && ! $has_rate_limiter && ! $has_sec_hdrs && ! $has_atomic_rl ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'mhs_runtime_hardening',
+				'category' => 'mhs',
+				'title'    => 'Hardening runtime: XML-RPC, rate limiter, mu-plugin (F-14)',
+				'status'   => 'skip',
+				'severity' => 'info',
+				'summary'  => 'Nessun controllo runtime ispezionabile su questa installazione.',
+				'evidence' => $evidence,
+				'ref'      => 'F-14',
+			)
+		);
+	}
+
+	if ( ! $mu_hardening ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'          => 'mhs_runtime_hardening',
+				'category'    => 'mhs',
+				'title'       => 'Hardening runtime: XML-RPC, rate limiter, mu-plugin (F-14)',
+				'status'      => 'fail',
+				'severity'    => 'high',
+				'summary'     => 'Il mu-plugin mhs-hardening.php è assente: i controlli runtime non sono attivi.',
+				'evidence'    => $evidence,
+				'remediation' => 'Installa wp-content/mu-plugins/mhs-hardening.php con disabilitazione XML-RPC, header di sicurezza e rate limiter atomico.',
+				'ref'         => 'F-14',
+			)
+		);
+	}
+
+	$missing = array();
+	if ( ! $xmlrpc_off ) {
+		$missing[] = 'XML-RPC non disabilitato via filtro xmlrpc_enabled';
+	}
+	if ( ! $mu_nonempty ) {
+		$missing[] = 'mu-plugin mhs-hardening.php vuoto';
+	}
+	if ( ! $has_rate_limiter ) {
+		$missing[] = 'rate limiter non rilevato';
+	}
+
+	if ( empty( $missing ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'mhs_runtime_hardening',
+				'category' => 'mhs',
+				'title'    => 'Hardening runtime: XML-RPC, rate limiter, mu-plugin (F-14)',
+				'status'   => 'pass',
+				'severity' => 'high',
+				'summary'  => 'XML-RPC disabilitato via filtro, mu-plugin mhs-hardening.php attivo e non vuoto, rate limiter registrato.',
+				'evidence' => $evidence,
+				'target'   => 'wp-content/mu-plugins/mhs-hardening.php',
+				'ref'      => 'F-14',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'mhs_runtime_hardening',
+			'category'    => 'mhs',
+			'title'       => 'Hardening runtime: XML-RPC, rate limiter, mu-plugin (F-14)',
+			'status'      => 'warn',
+			'severity'    => 'medium',
+			'summary'     => 'Controlli runtime incompleti: ' . implode( ', ', $missing ) . '.',
+			'evidence'    => $evidence,
+			'remediation' => 'Ripristina in wp-content/mu-plugins/mhs-hardening.php il filtro xmlrpc_enabled (false), il rate limiter atomico e assicurati che il file non sia vuoto.',
+			'ref'         => 'F-14',
+		)
+	);
+}
+
+/**
+ * Check 20: Bounds delle query del plugin di terze parti krossbooking-wp-v6 (F-17).
+ *
+ * Anti-regressione: cerca parametri di paginazione (posts_per_page, numberposts,
+ * per_page, limit) senza clamp esplicito. È codice di terze parti, quindi al
+ * massimo "warn". Scansione limitata (max 400 file, 500 righe per file,
+ * vendor/ e node_modules/ esclusi).
+ *
+ * @return array<string,mixed>
+ */
+function mhs_sec_audit_check_kross_bounds(): array {
+	$slug        = 'krossbooking-wp-v6';
+	$target      = WP_PLUGIN_DIR . '/' . $slug;
+	$target_norm = str_replace( '\\', '/', $target );
+
+	if ( ! file_exists( $target ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'mhs_kross_bounds',
+				'category' => 'mhs',
+				'title'    => 'Bounds delle query krossbooking-wp-v6 (F-17)',
+				'status'   => 'skip',
+				'severity' => 'info',
+				'summary'  => 'krossbooking-wp-v6 non installato: controllo non applicabile.',
+				'evidence' => 'Directory ' . $slug . ' non presente in WP_PLUGIN_DIR.',
+				'ref'      => 'F-17',
+			)
+		);
+	}
+
+	$marker_re = '/\b(?:posts_per_page|numberposts|per_page|limit)\b/i';
+	$clamp_re  = '/\b(?:min|max|absint|intval|clamp)\s*\(|\(\s*int\s*\)|wp_parse_args/i';
+
+	$max_files = 400;
+	$max_lines = 500;
+	$scanned   = 0;
+	$unclamped = array();
+
+	try {
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $target, FilesystemIterator::SKIP_DOTS )
+		);
+	} catch ( Exception $e ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'mhs_kross_bounds',
+				'category' => 'mhs',
+				'title'    => 'Bounds delle query krossbooking-wp-v6 (F-17)',
+				'status'   => 'skip',
+				'severity' => 'info',
+				'summary'  => 'Impossibile scansionare krossbooking-wp-v6: ' . $slug . '.',
+				'evidence' => $e->getMessage(),
+				'ref'      => 'F-17',
+			)
+		);
+	}
+
+	foreach ( $iterator as $file ) {
+		if ( $scanned >= $max_files ) {
+			break;
+		}
+		if ( ! $file->isFile() ) {
+			continue;
+		}
+
+		$file_path = str_replace( '\\', '/', $file->getPathname() );
+
+		if ( 'php' !== strtolower( (string) $file->getExtension() ) ) {
+			continue;
+		}
+		if ( false !== strpos( $file_path, '/vendor/' ) || false !== strpos( $file_path, '/node_modules/' ) ) {
+			continue;
+		}
+		if ( ! is_readable( $file_path ) ) {
+			continue;
+		}
+
+		$scanned++;
+		$lines = file( $file_path, FILE_IGNORE_NEW_LINES );
+		if ( ! is_array( $lines ) ) {
+			continue;
+		}
+
+		$lines = array_slice( $lines, 0, $max_lines );
+		foreach ( $lines as $index => $line ) {
+			if ( ! preg_match( $marker_re, $line ) ) {
+				continue;
+			}
+			if ( preg_match( $clamp_re, $line ) ) {
+				continue;
+			}
+
+			$relative    = ltrim( str_replace( $target_norm . '/', '', $file_path ), '/' );
+			$unclamped[] = sprintf(
+				'%s:%d => %s',
+				'' === $relative ? $file_path : $relative,
+				$index + 1,
+				substr( trim( (string) $line ), 0, 160 )
+			);
+		}
+	}
+
+	if ( 0 === $scanned ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'mhs_kross_bounds',
+				'category' => 'mhs',
+				'title'    => 'Bounds delle query krossbooking-wp-v6 (F-17)',
+				'status'   => 'skip',
+				'severity' => 'info',
+				'summary'  => 'krossbooking-wp-v6 presente ma nessun file PHP scansionabile (vendor/node_modules esclusi).',
+				'evidence' => 'file PHP scansionati=0',
+				'ref'      => 'F-17',
+			)
+		);
+	}
+
+	if ( empty( $unclamped ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'mhs_kross_bounds',
+				'category' => 'mhs',
+				'title'    => 'Bounds delle query krossbooking-wp-v6 (F-17)',
+				'status'   => 'pass',
+				'severity' => 'medium',
+				'summary'  => sprintf( 'Nessun parametro di paginazione non limitato: %d file PHP scansionati, tutte le occorrenze risultano limitate.', $scanned ),
+				'evidence' => sprintf( 'file scansionati=%d | cap file=%d | righe per file=%d | occorrenze senza clamp=0', $scanned, $max_files, $max_lines ),
+				'target'   => $target,
+				'ref'      => 'F-17',
+			)
+		);
+	}
+
+	$more = count( $unclamped ) > 8 ? sprintf( "\n... e altre %d occorrenze", count( $unclamped ) - 8 ) : '';
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'mhs_kross_bounds',
+			'category'    => 'mhs',
+			'title'       => 'Bounds delle query krossbooking-wp-v6 (F-17)',
+			'status'      => 'warn',
+			'severity'    => 'medium',
+			'summary'     => sprintf( 'Rilevate %d query potenzialmente non limitate: la patch locale dei bounds manca o è stata sovrascritta.', count( $unclamped ) ),
+			'evidence'    => implode( "\n", array_slice( $unclamped, 0, 8 ) ) . $more,
+			'target'      => $target,
+			'remediation' => 'Applica o ripristina la patch locale dei bounds (posts_per_page, numberposts, per_page, limit) oppure disattiva l’auto-update del plugin krossbooking-wp-v6 per evitare sovrascritture.',
+			'fix_id'      => 'disable_kross_autoupdate',
+			'ref'         => 'F-17',
+		)
+	);
+}

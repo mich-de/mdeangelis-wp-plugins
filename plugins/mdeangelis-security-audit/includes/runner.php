@@ -403,3 +403,86 @@ function mhs_sec_audit_build_ai_prompt( array $report, bool $include_warn = true
 	if ( $include_warn ) {
 		$lines[] = '## 2. MIGLIORAMENTI CONSIGLIATI (WARN)';
 		if ( empty( $warns ) ) {
+			$lines[] = 'Nessun miglioramento consigliato (0 WARN).';
+		} else {
+			foreach ( $warns as $idx => $item ) {
+				$lines = array_merge( $lines, mhs_sec_audit_format_prompt_item( $idx + 1, $item, 'CONSIGLIATO' ) );
+			}
+		}
+		$lines[] = '';
+	}
+
+	$lines[] = '## 3. VINCOLI DI ESECUZIONE';
+	$lines[] = '- Applica solo modifiche minime, mirate e reversibili; nessuna disattivazione di plugin o tema se non esplicitamente richiesta.';
+	$lines[] = '- Non modificare wp-config.php, il .htaccess root o il database senza un backup preventivo e senza indicare come ripristinarlo.';
+	$lines[] = '- Non introdurre credenziali, token o URL privati nel codice o in file versionati.';
+	$lines[] = '- Al termine, rilancia la scansione da WP-Admin → Security Audit e conferma che gli ID FAIL elencati sopra risultino PASS o SKIP motivato.';
+	$lines[] = '';
+
+	return implode( "\n", $lines );
+}
+
+/**
+ * Format a single FAIL/WARN check as a block of instruction lines for an AI agent.
+ *
+ * @param int                  $idx  Progressive number inside its block (1-based).
+ * @param array<string,mixed>  $item Check result array.
+ * @param string               $kind Block label, e.g. 'URGENTE' or 'CONSIGLIATO'.
+ * @return array<int,string>
+ */
+function mhs_sec_audit_format_prompt_item( int $idx, array $item, string $kind ): array {
+	$title    = trim( wp_strip_all_tags( (string) ( $item['title'] ?? '' ) ) );
+	$summary  = trim( wp_strip_all_tags( (string) ( $item['summary'] ?? '' ) ) );
+	$evidence = trim( wp_strip_all_tags( (string) ( $item['evidence'] ?? '' ) ) );
+	$target   = trim( (string) ( $item['target'] ?? '' ) );
+	$fix      = trim( (string) ( $item['remediation'] ?? '' ) );
+	$verify   = trim( (string) ( $item['verify'] ?? '' ) );
+	$ref      = trim( (string) ( $item['ref'] ?? '' ) );
+	$fix_id   = trim( (string) ( $item['fix_id'] ?? '' ) );
+
+	$lines   = array();
+	$lines[] = sprintf(
+		'### %s %d — %s',
+		$kind,
+		$idx,
+		'' !== $title ? $title : 'Controllo senza titolo'
+	);
+	$lines[] = sprintf(
+		'- **ID controllo**: `%s` | **Severità**: %s | **Stato**: %s',
+		(string) ( $item['id'] ?? '-' ),
+		strtoupper( (string) ( $item['severity'] ?? 'medium' ) ),
+		strtoupper( (string) ( $item['status'] ?? '' ) )
+	);
+
+	if ( '' !== $ref ) {
+		$lines[] = sprintf( '- **Riferimento audit**: %s', $ref );
+	}
+
+	if ( '' !== $summary ) {
+		$lines[] = sprintf( '- **Problema**: %s', mhs_sec_audit_md_cell( $summary ) );
+	}
+
+	if ( '' !== $evidence ) {
+		$lines[] = sprintf( '- **Evidenza live**: %s', mhs_sec_audit_md_cell( $evidence ) );
+	}
+
+	if ( '' !== $target ) {
+		$lines[] = sprintf( '- **Target**: `%s`', $target );
+	}
+
+	if ( '' !== $fix_id ) {
+		$lines[] = sprintf( '- **Fix 1-click disponibile**: `%s` (WP-Admin → Security Audit)', $fix_id );
+	}
+
+	if ( '' !== $fix ) {
+		$lines[] = sprintf( '- **Azione richiesta**: %s', $fix );
+	}
+
+	if ( '' !== $verify ) {
+		$lines[] = sprintf( '- **Criterio di verifica**: %s', $verify );
+	}
+
+	$lines[] = '';
+
+	return $lines;
+}

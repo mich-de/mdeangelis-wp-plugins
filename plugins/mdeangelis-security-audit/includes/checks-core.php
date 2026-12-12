@@ -598,3 +598,257 @@ function mhs_sec_audit_check_wp_config_perms(): array {
 	if ( DIRECTORY_SEPARATOR === '\\' ) {
 		return mhs_sec_audit_result(
 			array(
+				'id'       => 'core_wp_config_perms',
+				'category' => 'core',
+				'title'    => 'Permessi file wp-config.php',
+				'status'   => 'skip',
+				'severity' => 'medium',
+				'summary'  => 'Permessi POSIX non significativi su Windows: la verifica dei permessi viene saltata.',
+				'evidence' => 'Sistema operativo Windows (DIRECTORY_SEPARATOR=\\) | Percorso: ' . $found_path,
+				'ref'      => 'F-19',
+			)
+		);
+	}
+
+	$perms_raw = fileperms( $found_path );
+	if ( false === $perms_raw ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'core_wp_config_perms',
+				'category' => 'core',
+				'title'    => 'Permessi file wp-config.php',
+				'status'   => 'skip',
+				'severity' => 'medium',
+				'summary'  => 'Impossibile leggere i permessi del file wp-config.php.',
+				'evidence' => 'fileperms() non ha restituito un valore per ' . $found_path,
+				'ref'      => 'F-19',
+			)
+		);
+	}
+
+	$perms    = $perms_raw & 0777;
+	$mode     = sprintf( '%04o', $perms );
+	$evidence = sprintf(
+		'Percorso: %s | Permessi: %s | Dimensione: %d byte',
+		$found_path,
+		$mode,
+		(int) filesize( $found_path )
+	);
+
+	if ( 0 !== ( $perms & 0x0004 ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'          => 'core_wp_config_perms',
+				'category'    => 'core',
+				'title'       => 'Permessi file wp-config.php',
+				'status'      => 'fail',
+				'severity'    => 'medium',
+				'summary'     => sprintf( 'wp-config.php è leggibile da altri utenti del server (permessi %s).', $mode ),
+				'evidence'    => $evidence,
+				'remediation' => 'Applica il fix 1-click che imposta i permessi di wp-config.php a 0640: il file contiene le credenziali del database e non deve essere leggibile da terzi.',
+				'verify'      => 'wp-config.php deve risultare 0640 (-rw-r-----) e il sito deve continuare a rispondere 200',
+				'fix_id'      => 'chmod_wp_config_0640',
+				'ref'         => 'F-19',
+			)
+		);
+	}
+
+	if ( in_array( $perms, array( 0600, 0640, 0400 ), true ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'core_wp_config_perms',
+				'category' => 'core',
+				'title'    => 'Permessi file wp-config.php',
+				'status'   => 'pass',
+				'severity' => 'medium',
+				'summary'  => sprintf( 'wp-config.php ha permessi corretti (%s).', $mode ),
+				'evidence' => $evidence,
+				'ref'      => 'F-19',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'core_wp_config_perms',
+			'category'    => 'core',
+			'title'       => 'Permessi file wp-config.php',
+			'status'      => 'warn',
+			'severity'    => 'medium',
+			'summary'     => sprintf( 'wp-config.php ha permessi non standard (%s): meglio restringere a 0640.', $mode ),
+			'evidence'    => $evidence,
+			'remediation' => 'Applica il fix 1-click che imposta wp-config.php a 0640, così il file resta leggibile dal solo proprietario e dal gruppo del web server.',
+			'verify'      => 'wp-config.php deve risultare 0640 (-rw-r-----) e il sito deve continuare a rispondere 200',
+			'fix_id'      => 'chmod_wp_config_0640',
+			'ref'         => 'F-19',
+		)
+	);
+}
+
+/**
+ * Check 10: .htaccess in uploads blocking script execution.
+ *
+ * @return array<string,mixed>
+ */
+function mhs_sec_audit_check_uploads_htaccess_file(): array {
+	$path     = WP_CONTENT_DIR . '/uploads/.htaccess';
+	$title    = 'Esecuzione script bloccata in uploads (F-19)';
+	$exists   = file_exists( $path );
+	$evidence = sprintf(
+		'Percorso: %s | Dimensione: %d byte',
+		$path,
+		$exists ? (int) filesize( $path ) : 0
+	);
+
+	if ( ! $exists ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'          => 'core_uploads_htaccess',
+				'category'    => 'core',
+				'title'       => $title,
+				'status'      => 'fail',
+				'severity'    => 'medium',
+				'summary'     => 'Manca il file .htaccess in uploads: un file PHP caricato nella cartella potrebbe essere eseguito.',
+				'evidence'    => $evidence,
+				'remediation' => 'Applica il fix 1-click che crea wp-content/uploads/.htaccess e blocca l’esecuzione di PHP e degli altri script nella cartella dei media.',
+				'verify'      => 'Il file wp-content/uploads/.htaccess deve esistere e una richiesta a un eventuale .php in uploads deve restituire 403',
+				'fix_id'      => 'write_uploads_htaccess',
+				'ref'         => 'F-19',
+			)
+		);
+	}
+
+	$body      = strtolower( (string) file_get_contents( $path ) );
+	$has_php   = false !== strpos( $body, 'php' );
+	$has_block = false !== strpos( $body, '<filesmatch' )
+		|| false !== strpos( $body, 'php_flag engine off' )
+		|| false !== strpos( $body, 'removehandler' )
+		|| false !== strpos( $body, 'deny from all' );
+
+	if ( $has_php && $has_block ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'core_uploads_htaccess',
+				'category' => 'core',
+				'title'    => $title,
+				'status'   => 'pass',
+				'severity' => 'medium',
+				'summary'  => 'Il file .htaccess in uploads blocca l’esecuzione di PHP e script.',
+				'evidence' => $evidence,
+				'ref'      => 'F-19',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'core_uploads_htaccess',
+			'category'    => 'core',
+			'title'       => $title,
+			'status'      => 'warn',
+			'severity'    => 'medium',
+			'summary'     => 'Il file .htaccess in uploads esiste ma non blocca in modo esplicito l’esecuzione di PHP e script.',
+			'evidence'    => $evidence,
+			'remediation' => 'Applica il fix 1-click che riscrive wp-content/uploads/.htaccess con un blocco <FilesMatch> per i file eseguibili; verifica poi che le immagini continuino a caricarsi.',
+			'verify'      => 'Il file wp-content/uploads/.htaccess deve contenere il blocco <FilesMatch> con SetHandler none e una richiesta a un eventuale .php in uploads deve restituire 403',
+			'fix_id'      => 'write_uploads_htaccess',
+			'ref'         => 'F-19',
+		)
+	);
+}
+
+/**
+ * Check 11: root .htaccess hardening block.
+ *
+ * @return array<string,mixed>
+ */
+function mhs_sec_audit_check_root_htaccess_file(): array {
+	$path     = ABSPATH . '.htaccess';
+	$title    = 'Hardening .htaccess root (F-19)';
+	$marker   = '# BEGIN MHS security';
+	$exists   = file_exists( $path );
+	$evidence = sprintf(
+		'Percorso: %s | Dimensione: %d byte',
+		$path,
+		$exists ? (int) filesize( $path ) : 0
+	);
+
+	if ( ! $exists ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'          => 'core_root_htaccess',
+				'category'    => 'core',
+				'title'       => $title,
+				'status'      => 'fail',
+				'severity'    => 'medium',
+				'summary'     => 'Manca il file .htaccess nella root del sito.',
+				'evidence'    => $evidence,
+				'remediation' => 'Applica il fix 1-click che aggiorna il .htaccess root con il blocco di hardening MHS (directory listing, xmlrpc.php e wp-config.php protetti).',
+				'verify'      => 'Il file .htaccess nella root deve contenere il blocco # BEGIN MHS security e il sito deve continuare a rispondere 200',
+				'fix_id'      => 'update_root_htaccess',
+				'ref'         => 'F-19',
+			)
+		);
+	}
+
+	$body       = (string) file_get_contents( $path );
+	$has_marker = false !== strpos( $body, $marker );
+	$rules      = array();
+	foreach ( array( 'Options -Indexes', 'xmlrpc.php', 'wp-config.php' ) as $rule ) {
+		if ( false !== strpos( $body, $rule ) ) {
+			$rules[] = $rule;
+		}
+	}
+
+	$evidence .= ' | Blocco MHS: ' . ( $has_marker ? 'presente' : 'assente' )
+		. ' | Regole trovate: ' . ( empty( $rules ) ? 'nessuna' : implode( ', ', $rules ) );
+
+	if ( $has_marker && ! empty( $rules ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'core_root_htaccess',
+				'category' => 'core',
+				'title'    => $title,
+				'status'   => 'pass',
+				'severity' => 'medium',
+				'summary'  => 'Il .htaccess root contiene il blocco di hardening MHS con le regole attese.',
+				'evidence' => $evidence,
+				'ref'      => 'F-19',
+			)
+		);
+	}
+
+	if ( $has_marker ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'          => 'core_root_htaccess',
+				'category'    => 'core',
+				'title'       => $title,
+				'status'      => 'warn',
+				'severity'    => 'medium',
+				'summary'     => 'Il blocco MHS è presente nel .htaccess root ma le regole risultano incomplete.',
+				'evidence'    => $evidence,
+				'remediation' => 'Applica il fix 1-click che riscrive il blocco # BEGIN MHS security del .htaccess root: servono Options -Indexes e la protezione di xmlrpc.php e wp-config.php.',
+				'verify'      => 'Il blocco # BEGIN MHS security deve contenere Options -Indexes, xmlrpc.php e wp-config.php, con il sito ancora raggiungibile',
+				'fix_id'      => 'update_root_htaccess',
+				'ref'         => 'F-19',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'core_root_htaccess',
+			'category'    => 'core',
+			'title'       => $title,
+			'status'      => 'warn',
+			'severity'    => 'medium',
+			'summary'     => 'Il .htaccess root non contiene il blocco di hardening MHS.',
+			'evidence'    => $evidence,
+			'remediation' => 'Applica il fix 1-click che aggiorna il .htaccess root aggiungendo il blocco # BEGIN MHS security con le regole di hardening.',
+			'verify'      => 'Il file .htaccess nella root deve contenere il blocco # BEGIN MHS security e il sito deve continuare a rispondere 200',
+			'fix_id'      => 'update_root_htaccess',
+			'ref'         => 'F-19',
+		)
+	);
+}

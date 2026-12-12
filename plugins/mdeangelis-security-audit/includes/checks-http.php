@@ -597,3 +597,395 @@ function mhs_sec_audit_check_user_enumeration(): array {
 	$leaks    = array();
 	$evidence = array();
 	$errors   = 0;
+
+	$probes = array(
+		'/wp-json/wp/v2/users'      => 'rest',
+		'/wp-json/wp/v2/users/1'    => 'rest',
+		'/?rest_route=/wp/v2/users' => 'rest',
+		'/wp-sitemap-users-1.xml'   => 'sitemap',
+	);
+
+	foreach ( $probes as $path => $kind ) {
+		$res = mhs_sec_audit_loopback_request(
+			home_url( $path ),
+			array(
+				'method'      => 'GET',
+				'redirection' => 0,
+			)
+		);
+		if ( is_wp_error( $res ) ) {
+			++$errors;
+			$evidence[] = $path . '=err';
+			continue;
+		}
+
+		$code       = (int) wp_remote_retrieve_response_code( $res );
+		$body       = (string) wp_remote_retrieve_body( $res );
+		$evidence[] = $path . '=' . $code;
+
+		if ( 'sitemap' === $kind ) {
+			if ( 200 === $code && false !== strpos( $body, '<urlset' ) && false !== strpos( $body, '<loc>' ) ) {
+				$leaks[] = $path . ' (users sitemap, HTTP 200)';
+			}
+			continue;
+		}
+
+		// 401/403/404 sono la risposta attesa: nessun dato utente esposto.
+		if ( 200 === $code && ( false !== strpos( $body, '"slug"' ) || false !== strpos( $body, '"name"' ) ) ) {
+			$leaks[] = $path . ' (HTTP 200)';
+		}
+	}
+
+	if ( $errors === count( $probes ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'http_user_enumeration',
+				'category' => 'http',
+				'title'    => 'Enumerazione utenti (REST, users sitemap, oEmbed)',
+				'status'   => 'skip',
+				'severity' => 'high',
+				'summary'  => 'Impossibile verificare gli endpoint utente via loopback.',
+				'evidence' => implode( ' | ', $evidence ),
+				'ref'      => 'F-06',
+			)
+		);
+	}
+
+	if ( empty( $leaks ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'http_user_enumeration',
+				'category' => 'http',
+				'title'    => 'Enumerazione utenti (REST, users sitemap, oEmbed)',
+				'status'   => 'pass',
+				'severity' => 'high',
+				'summary'  => 'REST API e sitemap utenti non espongono slug o nomi degli autori agli utenti non autenticati.',
+				'evidence' => implode( ' | ', $evidence ),
+				'ref'      => 'F-06',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'http_user_enumeration',
+			'category'    => 'http',
+			'title'       => 'Enumerazione utenti (REST, users sitemap, oEmbed)',
+			'status'      => 'fail',
+			'severity'    => 'high',
+			'summary'     => 'Endpoint che espongono gli utenti del sito: ' . implode( ', ', $leaks ) . '.',
+			'evidence'    => implode( ' | ', $evidence ),
+			'remediation' => 'Blocca /wp/v2/users per gli utenti non autenticati, disabilita la users sitemap e filtra author/oEmbed.',
+			'verify'      => 'curl -s ' . home_url( '/wp-json/wp/v2/users' ) . ' deve restituire 401/403/404 e ' . home_url( '/wp-sitemap-users-1.xml' ) . ' non deve più esistere.',
+			'ref'         => 'F-06',
+		)
+	);
+}
+
+/**
+ * Check 16: Directory listing enabled on uploads, plugins, and themes (F-09).
+ *
+ * @return array<string,mixed>
+ */
+function mhs_sec_audit_check_directory_listing(): array {
+	$probes = array(
+		'/wp-content/uploads/',
+		'/wp-content/plugins/',
+		'/wp-content/themes/',
+	);
+
+	$exposed  = array();
+	$evidence = array();
+	$errors   = 0;
+
+	foreach ( $probes as $path ) {
+		$res = mhs_sec_audit_loopback_request(
+			home_url( $path ),
+			array(
+				'method'      => 'GET',
+				'redirection' => 0,
+			)
+		);
+		if ( is_wp_error( $res ) ) {
+			++$errors;
+			$evidence[] = $path . '=err';
+			continue;
+		}
+
+		$code       = (int) wp_remote_retrieve_response_code( $res );
+		$body       = (string) wp_remote_retrieve_body( $res );
+		$evidence[] = $path . '=' . $code;
+
+		if ( 200 === $code && false !== stripos( $body, 'Index of' ) ) {
+			$exposed[] = $path . ' (HTTP 200)';
+		}
+	}
+
+	if ( $errors === count( $probes ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'http_directory_listing',
+				'category' => 'http',
+				'title'    => 'Directory listing sulle cartelle wp-content',
+				'status'   => 'skip',
+				'severity' => 'medium',
+				'summary'  => 'Impossibile verificare il directory listing via loopback.',
+				'evidence' => implode( ' | ', $evidence ),
+				'ref'      => 'F-09',
+			)
+		);
+	}
+
+	if ( empty( $exposed ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'http_directory_listing',
+				'category' => 'http',
+				'title'    => 'Directory listing sulle cartelle wp-content',
+				'status'   => 'pass',
+				'severity' => 'medium',
+				'summary'  => 'Le cartelle di wp-content non espongono l’indice dei file (403/404/redirect).',
+				'evidence' => implode( ' | ', $evidence ),
+				'ref'      => 'F-09',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'http_directory_listing',
+			'category'    => 'http',
+			'title'       => 'Directory listing sulle cartelle wp-content',
+			'status'      => 'fail',
+			'severity'    => 'medium',
+			'summary'     => 'Directory listing attivo su: ' . implode( ', ', $exposed ) . '.',
+			'evidence'    => implode( ' | ', $evidence ),
+			'remediation' => 'Options -Indexes nel .htaccess root (e nelle cartelle wp-content che lo sovrascrivono).',
+			'fix_id'      => 'update_root_htaccess',
+			'verify'      => 'Apri ' . home_url( '/wp-content/uploads/' ) . ' e conferma 403 Forbidden senza elenco dei file.',
+			'ref'         => 'F-09',
+		)
+	);
+}
+
+/**
+ * Check 17: Author archive enumeration via ?author=N (F-06).
+ *
+ * @return array<string,mixed>
+ */
+function mhs_sec_audit_check_author_archive_enum(): array {
+	$probes = array(
+		'/?author=1',
+		'/?author=2',
+	);
+
+	$enumerable = array();
+	$evidence   = array();
+	$errors     = 0;
+
+	foreach ( $probes as $path ) {
+		$res = mhs_sec_audit_loopback_request(
+			home_url( $path ),
+			array(
+				'method'      => 'GET',
+				'redirection' => 0,
+			)
+		);
+		if ( is_wp_error( $res ) ) {
+			++$errors;
+			$evidence[] = $path . '=err';
+			continue;
+		}
+
+		$code       = (int) wp_remote_retrieve_response_code( $res );
+		$location   = mhs_sec_audit_get_header( $res, 'location' );
+		$body       = (string) wp_remote_retrieve_body( $res );
+		$evidence[] = ( '' !== $location && ! in_array( $code, array( 301, 302, 303, 307, 308 ), true ) )
+			? $path . '=' . $code . ' ' . $location
+			: $path . '=' . $code;
+
+		if ( ( 301 === $code || 302 === $code ) && preg_match( '#/author/[^/]+/?#i', $location ) ) {
+			$enumerable[] = $path . ' -> ' . $location;
+			continue;
+		}
+
+		if ( 200 === $code && false !== strpos( $body, '/author/' ) ) {
+			$enumerable[] = $path . ' (HTTP 200)';
+		}
+	}
+
+	if ( $errors === count( $probes ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'http_author_archive_enum',
+				'category' => 'http',
+				'title'    => 'Enumerazione autori via ?author=N',
+				'status'   => 'skip',
+				'severity' => 'medium',
+				'summary'  => 'Impossibile verificare i redirect di ?author=N via loopback.',
+				'evidence' => implode( ' | ', $evidence ),
+				'ref'      => 'F-06',
+			)
+		);
+	}
+
+	if ( empty( $enumerable ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'http_author_archive_enum',
+				'category' => 'http',
+				'title'    => 'Enumerazione autori via ?author=N',
+				'status'   => 'pass',
+				'severity' => 'medium',
+				'summary'  => '?author=N non rivela gli account: risposta 404 o redirect alla home.',
+				'evidence' => implode( ' | ', $evidence ),
+				'ref'      => 'F-06',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'http_author_archive_enum',
+			'category'    => 'http',
+			'title'       => 'Enumerazione autori via ?author=N',
+			'status'      => 'fail',
+			'severity'    => 'medium',
+			'summary'     => 'I redirect degli archivi autore espongono il login: ' . implode( ', ', $enumerable ) . '.',
+			'evidence'    => implode( ' | ', $evidence ),
+			'remediation' => 'Reindirizza o rispondi 404 su ?author=N, così che il parametro non riveli mai un author archive.',
+			'verify'      => 'Apri ' . home_url( '/?author=1' ) . ' e conferma 404 (o redirect alla home) senza finire su /author/{slug}/.',
+			'ref'         => 'F-06',
+		)
+	);
+}
+
+/**
+ * Check 18b: HTTPS scheme, HSTS on homepage, and cookie flags on wp-login.php (F-13).
+ *
+ * Read-only: the loopback request never sends credentials.
+ *
+ * @return array<string,mixed>
+ */
+function mhs_sec_audit_check_tls_and_cookies(): array {
+	$home     = (string) home_url( '/' );
+	$scheme   = strtolower( (string) wp_parse_url( $home, PHP_URL_SCHEME ) );
+	$evidence = array();
+	$warnings = array();
+
+	$res = mhs_sec_audit_loopback_request( $home, array( 'method' => 'GET' ) );
+
+	if ( 'https' !== $scheme ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'          => 'http_tls_and_cookies',
+				'category'    => 'http',
+				'title'       => 'HTTPS, HSTS e attributi dei cookie (F-13)',
+				'status'      => 'fail',
+				'severity'    => 'high',
+				'summary'     => 'Il sito non è servito in HTTPS: lo schema di home_url() è ' . ( '' === $scheme ? '(assente)' : $scheme ) . '.',
+				'evidence'    => 'home_url: ' . $home . ( is_wp_error( $res ) ? ' | loopback: ' . $res->get_error_message() : ' | GET / -> HTTP ' . (int) wp_remote_retrieve_response_code( $res ) ),
+				'remediation' => 'Forza HTTPS su tutto il sito: siteurl/home_url con https, redirect 301 da http e FORCE_SSL_ADMIN attivo.',
+				'verify'      => 'Visita ' . preg_replace( '#^https?#i', 'http', $home ) . ' e conferma il redirect 301 verso https.',
+				'ref'         => 'F-13',
+			)
+		);
+	}
+
+	$evidence[] = 'home_url: ' . $home;
+
+	if ( is_wp_error( $res ) ) {
+		$warnings[] = 'loopback homepage non riuscito (' . $res->get_error_message() . ')';
+		$evidence[] = 'GET / = err';
+	} else {
+		$code       = (int) wp_remote_retrieve_response_code( $res );
+		$hsts       = mhs_sec_audit_get_header( $res, 'strict-transport-security' );
+		$evidence[] = 'GET / = ' . $code;
+
+		if ( '' === $hsts ) {
+			$warnings[] = 'header Strict-Transport-Security assente';
+			$evidence[] = 'hsts: (vuoto)';
+		} else {
+			$evidence[] = 'hsts: ' . $hsts;
+			$max_age    = 0;
+			if ( preg_match( '/max-age\s*=\s*"?(\d+)/i', $hsts, $matches ) ) {
+				$max_age = (int) $matches[1];
+			}
+			if ( $max_age < 15552000 ) {
+				$warnings[] = sprintf( 'HSTS con max-age troppo basso (%d, richiesto 15552000)', $max_age );
+			}
+		}
+	}
+
+	$login_res = mhs_sec_audit_loopback_request( wp_login_url(), array( 'method' => 'GET' ) );
+
+	if ( is_wp_error( $login_res ) ) {
+		$warnings[] = 'loopback wp-login.php non riuscito (' . $login_res->get_error_message() . ')';
+		$evidence[] = 'GET wp-login.php = err';
+	} else {
+		$raw       = wp_remote_retrieve_header( $login_res, 'set-cookie' );
+		$cookies   = is_array( $raw ) ? $raw : ( '' === (string) $raw ? array() : array( (string) $raw ) );
+		$checked   = 0;
+		$bad       = array();
+
+		foreach ( $cookies as $cookie ) {
+			$cookie = trim( (string) $cookie );
+			if ( '' === $cookie ) {
+				continue;
+			}
+
+			++$checked;
+			$parts = explode( '=', $cookie, 2 );
+			$name  = trim( $parts[0] );
+
+			$missing = array();
+			if ( ! preg_match( '/;\s*httponly\b/i', $cookie ) ) {
+				$missing[] = 'HttpOnly';
+			}
+			if ( ! preg_match( '/;\s*secure\b/i', $cookie ) ) {
+				$missing[] = 'Secure';
+			}
+			if ( ! preg_match( '/;\s*samesite\s*=/i', $cookie ) ) {
+				$missing[] = 'SameSite';
+			}
+			if ( ! empty( $missing ) ) {
+				$bad[] = $name . ' (mancano ' . implode( '/', $missing ) . ')';
+			}
+		}
+
+		$evidence[] = sprintf( 'GET wp-login.php = %d | cookie osservati: %d', (int) wp_remote_retrieve_response_code( $login_res ), $checked );
+		if ( ! empty( $bad ) ) {
+			$warnings[] = 'cookie senza attributi di sicurezza: ' . implode( '; ', $bad );
+		}
+	}
+
+	if ( empty( $warnings ) ) {
+		return mhs_sec_audit_result(
+			array(
+				'id'       => 'http_tls_and_cookies',
+				'category' => 'http',
+				'title'    => 'HTTPS, HSTS e attributi dei cookie (F-13)',
+				'status'   => 'pass',
+				'severity' => 'high',
+				'summary'  => 'HTTPS attivo, HSTS con max-age adeguato e cookie di login con HttpOnly, Secure e SameSite.',
+				'evidence' => implode( ' | ', $evidence ),
+				'ref'      => 'F-13',
+			)
+		);
+	}
+
+	return mhs_sec_audit_result(
+		array(
+			'id'          => 'http_tls_and_cookies',
+			'category'    => 'http',
+			'title'       => 'HTTPS, HSTS e attributi dei cookie (F-13)',
+			'status'      => 'warn',
+			'severity'    => 'high',
+			'summary'     => 'HTTPS attivo ma con lacune su HSTS/cookie: ' . implode( '; ', $warnings ) . '.',
+			'evidence'    => implode( ' | ', $evidence ),
+			'remediation' => 'Emetti Strict-Transport-Security con max-age almeno 15552000 (includeSubDomains) e aggiungi HttpOnly, Secure e SameSite=Lax ai cookie di autenticazione.',
+			'verify'      => 'Controlla l’header Strict-Transport-Security su / e il Set-Cookie di wp-login.php: deve contenere HttpOnly, Secure e SameSite.',
+			'ref'         => 'F-13',
+		)
+	);
+}
