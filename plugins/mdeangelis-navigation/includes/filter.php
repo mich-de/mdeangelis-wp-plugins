@@ -27,7 +27,9 @@ function mhs_nav_filter_items( $items, $location = 'primary' ): array {
 
 	return mhs_nav_compose( 'header', $items );
 }
-add_filter( 'sms_nav_items', 'mhs_nav_filter_items', 20, 2 );
+// Priority 40: run after the theme policy filters (sms_without_blog_items at 30),
+// so a row the owner saves here is never silently dropped by theme defaults.
+add_filter( 'sms_nav_items', 'mhs_nav_filter_items', 40, 2 );
 
 /**
  * One footer link column.
@@ -46,7 +48,8 @@ function mhs_nav_filter_footer( $items, $column = 'explore' ): array {
 
 	return mhs_nav_compose( 'footer', $items, $column );
 }
-add_filter( 'sms_footer_links', 'mhs_nav_filter_footer', 20, 2 );
+// Priority 40: see mhs_nav_filter_items().
+add_filter( 'sms_footer_links', 'mhs_nav_filter_footer', 40, 2 );
 
 /**
  * Replace or prepend the plugin rows to a theme list.

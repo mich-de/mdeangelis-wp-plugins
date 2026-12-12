@@ -231,6 +231,12 @@ function mhs_nav_sanitize_rows( array $rows, bool $footer ): array {
 			$url = '';
 		}
 
+		// A bare word such as "blog" is a path on this site, not a host: without
+		// this the row would lose its target and be dropped silently at save.
+		if ( '' !== $url && ! preg_match( '#^(?:[a-z][a-z0-9+.-]*:|//|/)#i', $url ) && ! str_contains( $url, '.' ) ) {
+			$url = '/' . trim( $url, '/' ) . '/';
+		}
+
 		$url = '' === $url ? '' : esc_url_raw( $url, array( 'http', 'https', 'tel', 'mailto', 'sms' ) );
 
 		// Nothing to show and nowhere to go: skip the row. The contact column
