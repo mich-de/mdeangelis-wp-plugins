@@ -18,9 +18,15 @@ if ( ! function_exists( 'mdeangelis_github_updater_register' ) ) {
 	/**
 	 * Manifest URL on GitHub (public repo, raw main branch).
 	 */
-	const MDEANGELIS_UPDATER_MANIFEST_URL = 'https://raw.githubusercontent.com/mich-de/mdeangelis-wp-plugins/main/updates.json';
-	const MDEANGELIS_UPDATER_CACHE_KEY    = 'mdeangelis_wp_plugins_manifest_v1';
-	const MDEANGELIS_UPDATER_CACHE_TTL    = 6 * HOUR_IN_SECONDS;
+	if ( ! defined( 'MDEANGELIS_UPDATER_MANIFEST_URL' ) ) {
+		define( 'MDEANGELIS_UPDATER_MANIFEST_URL', 'https://raw.githubusercontent.com/mich-de/mdeangelis-wp-plugins/main/updates.json' );
+	}
+	if ( ! defined( 'MDEANGELIS_UPDATER_CACHE_KEY' ) ) {
+		define( 'MDEANGELIS_UPDATER_CACHE_KEY', 'mdeangelis_wp_plugins_manifest_v1' );
+	}
+	if ( ! defined( 'MDEANGELIS_UPDATER_CACHE_TTL' ) ) {
+		define( 'MDEANGELIS_UPDATER_CACHE_TTL', 6 * HOUR_IN_SECONDS );
+	}
 
 	/**
 	 * Registry of plugins that opted into the shared GitHub updater.
