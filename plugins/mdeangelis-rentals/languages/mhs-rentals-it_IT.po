@@ -1,0 +1,542 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: My Home Rentals 1.0.8\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: mhs-rentals\n"
+
+msgid "%1$d imported, %2$d shown."
+msgstr "%1$d importate, %2$d mostrate."
+
+msgid "%1$s: %2$s per week, %3$s per night"
+msgstr "%1$s: %2$s a settimana, %3$s a notte"
+
+msgid "%d rental set to price 0."
+msgid_plural "%d rentals set to price 0."
+msgstr[0] "%d alloggio messo a prezzo 0."
+msgstr[1] "%d alloggi messi a prezzo 0."
+
+msgid "Absolute path, or a path relative to the WordPress root."
+msgstr "Percorso assoluto oppure relativo alla root di WordPress."
+
+msgid "All zones"
+msgstr "Tutte le zone"
+
+msgid "Add media group"
+msgstr "Aggiungi gruppo media"
+
+msgid "Add new feature"
+msgstr "Aggiungi nuova caratteristica"
+
+msgid "Add new rental"
+msgstr "Aggiungi nuovo alloggio"
+
+msgid "Add new zone"
+msgstr "Aggiungi nuova zona"
+
+msgid "Add photos"
+msgstr "Aggiungi foto"
+
+msgid "Add range"
+msgstr "Aggiungi periodo"
+
+msgid "Add rate"
+msgstr "Aggiungi tariffa"
+
+msgid "Add rental"
+msgstr "Aggiungi alloggio"
+
+msgid "Add room"
+msgstr "Aggiungi camera"
+
+msgid "Address"
+msgstr "Indirizzo"
+
+msgid "Address, codes and advanced fields"
+msgstr "Indirizzo, codici e campi avanzati"
+
+msgid "Advanced"
+msgstr "Avanzate"
+
+msgid "All features"
+msgstr "Tutte le caratteristiche"
+
+msgid "All media groups"
+msgstr "Tutti i gruppi media"
+
+msgid "All rentals"
+msgstr "Tutti gli alloggi"
+
+msgid "All zones"
+msgstr "Tutte le zone"
+
+msgid "Also used as the WordPress title."
+msgstr "Usato anche come titolo di WordPress."
+
+msgid "Amenities"
+msgstr "Dotazioni"
+
+msgid "Apartment"
+msgstr "Appartamento"
+
+msgid "Area (mÂ²)"
+msgstr "Superficie (mÂ²)"
+
+msgid "Bathroom"
+msgstr "Bagno"
+
+msgid "Bathrooms"
+msgstr "Bagni"
+
+msgid "Bedrooms"
+msgstr "Camere"
+
+msgid "Beds"
+msgstr "Letti"
+
+msgid "Beds, comma separated"
+msgstr "Letti, separati da virgola"
+
+msgid "Booking links"
+msgstr "Link di prenotazione"
+
+msgid "Bookings ID of the static site. Used by the importer and the REST payload."
+msgstr "ID Bookings del sito statico. Usato dall'importatore e dal payload REST."
+
+msgid "Bundle directory"
+msgstr "Cartella del bundle"
+
+msgid "Check-in"
+msgstr "Check-in"
+
+msgid "Check-in, check-out and bedrooms"
+msgstr "Check-in, check-out e camere"
+
+msgid "Check-out"
+msgstr "Check-out"
+
+msgid "Content"
+msgstr "Contenuto"
+
+msgid "Content complete"
+msgstr "Contenuto completo"
+
+msgid "Cover"
+msgstr "Copertina"
+
+msgid "Created"
+msgstr "Creati"
+
+msgid "Default order of /rentals/ when no sort is chosen. Lower comes first."
+msgstr "Ordine predefinito di /rentals/ quando non si sceglie un ordinamento. I numeri piÃ¹ bassi vengono prima."
+
+msgid "Description"
+msgstr "Descrizione"
+
+msgid "Details and links"
+msgstr "Dettagli e link"
+
+msgid "Direct booking (KrossBooking)"
+msgstr "Prenotazione diretta (KrossBooking)"
+
+msgid "Drag to reorder. The first photo is the cover; use Make cover to move one to the front."
+msgstr "Trascina per riordinare. La prima foto Ã¨ la copertina; usa \"Imposta copertina\" per portarne una in testa."
+
+msgid "Dry run"
+msgstr "Prova a vuoto"
+
+msgid "Dry run: nothing was written. Counts show what would happen."
+msgstr "Prova a vuoto: non Ã¨ stato scritto nulla. I conteggi mostrano cosa accadrebbe."
+
+msgid "Edit feature"
+msgstr "Modifica caratteristica"
+
+msgid "Edit media group"
+msgstr "Modifica gruppo media"
+
+msgid "Edit rental"
+msgstr "Modifica alloggio"
+
+msgid "Edit zone"
+msgstr "Modifica zona"
+
+msgid "English"
+msgstr "Inglese"
+
+msgid "Errors"
+msgstr "Errori"
+
+msgid "External ID"
+msgstr "ID esterno"
+
+msgid "Feature"
+msgstr "Caratteristica"
+
+msgid "Features"
+msgstr "Caratteristiche"
+
+msgid "Filter by rental"
+msgstr "Filtra per alloggio"
+
+msgid "Filter by zone"
+msgstr "Filtra per zona"
+
+msgid "From"
+msgstr "Dal"
+
+msgid "From %s"
+msgstr "Dal %s"
+
+msgid "From price"
+msgstr "Prezzo \"da\""
+
+msgid "General"
+msgstr "Generali"
+
+msgid "Guests"
+msgstr "Ospiti"
+
+msgid "Holiday homes published by My Home Sorrento."
+msgstr "Case vacanza pubblicate da My Home Sorrento."
+
+msgid "House"
+msgstr "Casa"
+
+msgid "Images"
+msgstr "Immagini"
+
+msgid "Import summary"
+msgstr "Riepilogo importazione"
+
+msgid "Imported"
+msgstr "Importati"
+
+msgid "Italiano"
+msgstr "Italiano"
+
+msgid "Kitchen"
+msgstr "Cucina"
+
+msgid "Kitchen section title (EN)"
+msgstr "Titolo sezione cucina (EN)"
+
+msgid "Kitchen section title (IT)"
+msgstr "Titolo sezione cucina (IT)"
+
+msgid "Latest"
+msgstr "Ultima tariffa"
+
+msgid "Latitude"
+msgstr "Latitudine"
+
+msgid "Leave a field empty to fall back to the global profile URL."
+msgstr "Lascia un campo vuoto per usare l'URL del profilo globale."
+
+msgid "List position"
+msgstr "Posizione in elenco"
+
+msgid "List texts (optional)"
+msgstr "Testi dell'elenco (opzionale)"
+
+msgid "Longitude"
+msgstr "Longitudine"
+
+msgid "Main features"
+msgstr "Caratteristiche principali"
+
+msgid "Make cover"
+msgstr "Imposta copertina"
+
+msgid "Mandatory services"
+msgstr "Servizi obbligatori"
+
+msgid "Max photos per listing"
+msgstr "Numero massimo di foto per alloggio"
+
+msgid "0 imports every photo in the bundle."
+msgstr "0 importa tutte le foto del bundle."
+
+msgid "Media group"
+msgstr "Gruppo media"
+
+msgid "Media groups"
+msgstr "Gruppi media"
+
+msgid "My Home importer"
+msgstr "Importatore My Home"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Names, towns, descriptions, photos"
+msgstr "Nomi, localitÃ , descrizioni, foto"
+
+msgid "Needs attention"
+msgstr "Da completare"
+
+msgid "New feature name"
+msgstr "Nome nuova caratteristica"
+
+msgid "New media group"
+msgstr "Nuovo gruppo media"
+
+msgid "New rental"
+msgstr "Nuovo alloggio"
+
+msgid "New zone name"
+msgstr "Nome nuova zona"
+
+msgid "Nightly from (EUR)"
+msgstr "Prezzo a notte da (EUR)"
+
+msgid "No media group found"
+msgstr "Nessun gruppo media trovato"
+
+msgid "No photos yet."
+msgstr "Nessuna foto."
+
+msgid "No rentals found"
+msgstr "Nessun alloggio trovato"
+
+msgid "No rentals found in the trash"
+msgstr "Nessun alloggio nel cestino"
+
+msgid "Not supplied"
+msgstr "Non forniti"
+
+msgid "Now"
+msgstr "Ora"
+
+msgid "Occupied nights, checkout day excluded. The list uses them for availability and to sort free homes first."
+msgstr "Notti occupate, giorno di check-out escluso. L'elenco li usa per la disponibilitÃ  e per mettere prima gli alloggi liberi."
+
+msgid "One group per rental, so the photos of each home stay together."
+msgstr "Un gruppo per alloggio, cosÃ¬ le foto di ogni casa restano insieme."
+
+msgid "One item per line. Keep the same order in both languages; empty or duplicate lines are dropped on save."
+msgstr "Una voce per riga. Mantieni lo stesso ordine nelle due lingue; le righe vuote o duplicate vengono scartate al salvataggio."
+
+msgid "One row per period. The list shows the weekly rate divided by seven."
+msgstr "Una riga per periodo. L'elenco mostra la tariffa settimanale divisa per sette."
+
+msgid "Optional services"
+msgstr "Servizi opzionali"
+
+msgid "Pages"
+msgstr "Pagine"
+
+msgid "Photos"
+msgstr "Foto"
+
+msgid "Posts"
+msgstr "Articoli"
+
+msgid "Prices and dates"
+msgstr "Prezzi e date"
+
+msgid "Reads content.json plus the media folder of a bundle and upserts rentals, pages and posts. Running it twice is safe."
+msgstr "Legge content.json e la cartella media di un bundle e crea o aggiorna alloggi, pagine e articoli. Eseguirlo due volte Ã¨ sicuro."
+
+msgid "Registration code"
+msgstr "Codice di registrazione"
+
+msgid "Remove photo"
+msgstr "Rimuovi foto"
+
+msgid "Remove row"
+msgstr "Rimuovi riga"
+
+msgid "Rent by room"
+msgstr "Affitto per camera"
+
+msgid "Rental"
+msgstr "Alloggio"
+
+msgid "Rental data"
+msgstr "Dati alloggio"
+
+msgid "Rentals"
+msgstr "Alloggi"
+
+msgid "Report what would change without writing anything."
+msgstr "Mostra cosa cambierebbe senza scrivere nulla."
+
+msgid "Reviews"
+msgstr "Recensioni"
+
+msgid "Room"
+msgstr "Camera"
+
+msgid "Rules"
+msgstr "Regole"
+
+msgid "Run import"
+msgstr "Avvia importazione"
+
+msgid "Search features"
+msgstr "Cerca caratteristiche"
+
+msgid "Search media groups"
+msgstr "Cerca gruppi media"
+
+msgid "Search rentals"
+msgstr "Cerca alloggi"
+
+msgid "Search zones"
+msgstr "Cerca zone"
+
+msgid "Short text under the title in the list. Empty: it is cut from the Italian description."
+msgstr "Breve testo sotto il titolo nell'elenco. Vuoto: viene ricavato dalla descrizione italiana."
+
+msgid "Show all media"
+msgstr "Mostra tutti i media"
+
+msgid "Set price to 0"
+msgstr "Prezzo a 0"
+
+msgid "Shown in the list and on the page, e.g. \"Casa\". Defaults to the type name."
+msgstr "Mostrato nell'elenco e nella pagina, es. \"Casa\". Predefinito: il nome del tipo."
+
+msgid "Skipped"
+msgstr "Saltati"
+
+msgid "Teaser on /it/affitti/"
+msgstr "Anteprima su /it/affitti/"
+
+msgid "The bundle directory does not exist."
+msgstr "La cartella del bundle non esiste."
+
+msgid "The cached REST payload was cleared."
+msgstr "Il payload REST in cache Ã¨ stato svuotato."
+
+msgid "To"
+msgstr "Al"
+
+msgid "Town"
+msgstr "LocalitÃ "
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Type label (EN)"
+msgstr "Etichetta tipo (EN)"
+
+msgid "Type label (IT)"
+msgstr "Etichetta tipo (IT)"
+
+msgid "Unavailable dates"
+msgstr "Date non disponibili"
+
+msgid "Update feature"
+msgstr "Aggiorna caratteristica"
+
+msgid "Update media group"
+msgstr "Aggiorna gruppo media"
+
+msgid "Update zone"
+msgstr "Aggiorna zona"
+
+msgid "Updated"
+msgstr "Aggiornati"
+
+msgid "Use photos"
+msgstr "Usa le foto"
+
+msgid "View rental"
+msgstr "Vedi alloggio"
+
+msgid "Weekly (EUR)"
+msgstr "Settimanale (EUR)"
+
+msgid "Weekly rates"
+msgstr "Tariffe settimanali"
+
+msgid "You are not allowed to import content."
+msgstr "Non puoi importare contenuti."
+
+msgid "Zone"
+msgstr "Zona"
+
+msgid "Zones"
+msgstr "Zone"
+
+msgid "content.json is not valid JSON."
+msgstr "content.json non Ã¨ un JSON valido."
+
+msgid "content.json not found in the bundle (%s)."
+msgstr "content.json non trovato nel bundle (%s)."
+
+msgid "from"
+msgstr "da"
+
+msgid "no %s description"
+msgstr "senza descrizione %s"
+
+msgid "no booking link"
+msgstr "senza link di prenotazione"
+
+msgid "no photos"
+msgstr "senza foto"
+
+msgid "no starting price"
+msgstr "senza prezzo di partenza"
+
+msgid "no zone"
+msgstr "senza zona"
+
+msgid "prices and dates, amenities, details and links"
+msgstr "prezzi e date, dotazioni, dettagli e link"
+
+msgid "â€” Select â€”"
+msgstr "â€” Seleziona â€”"
+
+
+msgid "Nearby places"
+msgstr "Nei dintorni"
+
+msgid "Restaurants and pizzerias"
+msgstr "Ristoranti e pizzerie"
+
+msgid "Shops and supermarkets"
+msgstr "Negozi e supermercati"
+
+msgid "Beaches"
+msgstr "Spiagge"
+
+msgid "Places to see"
+msgstr "Da visitare"
+
+msgid "Getting around"
+msgstr "Come muoversi"
+
+msgid "Services"
+msgstr "Servizi"
+
+msgid "Section"
+msgstr "Sezione"
+
+msgid "— Section —"
+msgstr "— Sezione —"
+
+msgid "Name (IT)"
+msgstr "Nome (IT)"
+
+msgid "Name (EN)"
+msgstr "Nome (EN)"
+
+msgid "Note (IT)"
+msgstr "Nota (IT)"
+
+msgid "Note (EN)"
+msgstr "Nota (EN)"
+
+msgid "Add place"
+msgstr "Aggiungi luogo"
+
+msgid "Restaurants and pizzerias, shops and supermarkets, beaches, places to see, transport. The page groups the rows by section; the distance is shown only when it is set, and the note sits under the name."
+msgstr "Ristoranti e pizzerie, negozi e supermercati, spiagge, luoghi da vedere, trasporti. La pagina raggruppa le righe per sezione; la distanza compare solo se inserita e la nota sta sotto il nome."
+msgid "Fill the fields you need and press Update. Prices, dates, amenities, nearby places and codes are under Advanced."
+msgstr "Compila i campi che ti servono e premi Aggiorna. Prezzi, date, dotazioni, dintorni e codici sono in Avanzate."

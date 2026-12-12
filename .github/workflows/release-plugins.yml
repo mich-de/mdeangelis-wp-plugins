@@ -1,0 +1,123 @@
+name: Build & Publish mdeangelis WordPress Plugins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - "shared/**"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (leave empty for auto date tag vYYYY.MM.DD-HHMM)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync shared GitHub updater into each plugin
+        run: |
+          set -euo pipefail
+          for dir in plugins/mdeangelis-*; do
+            [ -d "$dir" ] || continue
+            mkdir -p "$dir/includes"
+            cp shared/github-updater.php "$dir/includes/github-updater.php"
+          done
+
+      - name: Build plugin zips and generate updates.json
+        id: build
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="v$(date -u +%Y.%m.%d-%H%M)"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          mkdir -p dist
+          python3 - "$TAG" "${{ github.repository }}" <<'PY'
+          import hashlib, json, os, re, sys, zipfile
+          from datetime import datetime, timezone
+
+          tag, repo = sys.argv[1], sys.argv[2]
+          manifest = {
+              "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "release_tag": tag,
+              "repository": f"https://github.com/{repo}",
+              "plugins": {}
+          }
+
+          plugins_root = "plugins"
+          for slug in sorted(os.listdir(plugins_root)):
+              pdir = os.path.join(plugins_root, slug)
+              main_php = os.path.join(pdir, f"{slug}.php")
+              if not os.path.isdir(pdir) or not os.path.isfile(main_php):
+                  continue
+
+              txt = open(main_php, "r", encoding="utf-8", errors="ignore").read(8192)
+              def hdr(name, default=""):
+                  m = re.search(rf"^\s*\*?\s*{re.escape(name)}:\s*(.+)$", txt, re.M | re.I)
+                  return m.group(1).strip() if m else default
+
+              version = hdr("Version", "1.0.0")
+              zip_name = f"{slug}.zip"
+              zip_path = os.path.join("dist", zip_name)
+
+              with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                  for root, dirs, files in os.walk(pdir):
+                      dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__", "node_modules"))
+                      for fn in sorted(files):
+                          if fn.endswith((".pyc", ".DS_Store")):
+                              continue
+                          full = os.path.join(root, fn)
+                          rel = os.path.relpath(full, plugins_root).replace("\\", "/")
+                          zf.write(full, rel)
+
+              sha256 = hashlib.sha256(open(zip_path, "rb").read()).hexdigest()
+              manifest["plugins"][slug] = {
+                  "name": hdr("Plugin Name", slug),
+                  "slug": slug,
+                  "version": version,
+                  "requires": hdr("Requires at least", "6.4"),
+                  "requires_php": hdr("Requires PHP", "8.0"),
+                  "tested": "6.8",
+                  "homepage": f"https://github.com/{repo}",
+                  "package": f"https://github.com/{repo}/releases/download/{tag}/{zip_name}",
+                  "sha256": sha256,
+                  "last_updated": manifest["generated_at"],
+                  "description": hdr("Description", ""),
+                  "changelog": f"<p>Release <strong>{tag}</strong> ({version}).</p>"
+              }
+
+          with open("updates.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print(f"Built {len(manifest['plugins'])} plugins for {tag}")
+          PY
+
+      - name: Commit updated updates.json
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet updates.json; then
+            git add updates.json
+            git commit -m "chore: update updates.json for ${{ steps.build.outputs.tag }} [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish GitHub Release with plugin zips
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.build.outputs.tag }}" dist/*.zip \
+            --title "mdeangelis WP Plugins ${{ steps.build.outputs.tag }}" \
+            --notes "Automated build of all mdeangelis-* WordPress plugins for native WP-Admin auto-updates."
