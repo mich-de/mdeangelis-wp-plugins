@@ -6,6 +6,7 @@ on:
     paths:
       - "plugins/**"
       - "shared/**"
+      - ".github/workflows/release-plugins.yml"
   workflow_dispatch:
     inputs:
       tag:
