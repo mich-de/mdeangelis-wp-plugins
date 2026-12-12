@@ -108,8 +108,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet updates.json; then
-            git add updates.json
+          # Use the index: updates.json is untracked on first run, so `git diff --quiet`
+          # reports no changes and the manifest would never be committed.
+          git add -A updates.json
+          if ! git diff --cached --quiet -- updates.json; then
             git commit -m "chore: update updates.json for ${{ steps.build.outputs.tag }} [skip ci]"
             git push origin HEAD:main
           fi
