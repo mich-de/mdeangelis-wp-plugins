@@ -3,7 +3,7 @@
  * Plugin Name:       mdeangelis-security-audit
  * Plugin URI:        https://mdeangelis.me
  * Description:       Audit di sicurezza non distruttivo in WP-Admin (configurazione, header HTTP/CSP, file esposti, analisi OWASP, hardening MHS/Kross/MCP, DNS/email), scansioni automatiche multi-email IT/EN, prompt pronto per agenti AI e fix guidati 1-click con backup.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            mdeangelis
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MHS_SEC_AUDIT_VERSION', '1.3.0' );
+define( 'MHS_SEC_AUDIT_VERSION', '1.3.1' );
 define( 'MHS_SEC_AUDIT_PAGE_SLUG', 'mdeangelis-security-audit' );
 define( 'MHS_SEC_AUDIT_FILE', __FILE__ );
 define( 'MHS_SEC_AUDIT_DIR', plugin_dir_path( __FILE__ ) );
@@ -193,4 +193,4 @@ function mdeangelis_security_audit_row_meta( array $links, string $file ): array
 add_filter( 'plugin_row_meta', 'mdeangelis_security_audit_row_meta', 10, 2 );
 
 require_once __DIR__ . '/includes/github-updater.php';
-mdeangelis_github_updater_register( __FILE__, 'mdeangelis-security-audit', '1.3.0' );
+mdeangelis_github_updater_register( __FILE__, 'mdeangelis-security-audit', '1.3.1' );

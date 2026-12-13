@@ -3,7 +3,7 @@
  * Plugin Name: mdeangelis-kross
  * Plugin URI: https://mdeangelis.me
  * Description: Links the rental listings to the Kross Booking engine, shows the live price for the selected dates on the rental page, and powers the availability list behind /book/.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Update URI:        https://github.com/mich-de/mdeangelis-wp-plugins
  * Author: mdeangelis
  * Author URI: https://mdeangelis.me
@@ -19,7 +19,7 @@
 
 defined('ABSPATH') || exit;
 
-define('MHS_KROSS_VERSION', '1.0.0');
+define('MHS_KROSS_VERSION', '1.0.1');
 define('MHS_KROSS_FILE', __FILE__);
 define('MHS_KROSS_DIR', plugin_dir_path(__FILE__));
 
@@ -53,4 +53,4 @@ function mdeangelis_kross_row_meta(array $links, string $file): array
 add_filter('plugin_row_meta', 'mdeangelis_kross_row_meta', 10, 2);
 
 require_once __DIR__ . '/includes/github-updater.php';
-mdeangelis_github_updater_register( __FILE__, 'mdeangelis-kross', '1.0.0' );
+mdeangelis_github_updater_register( __FILE__, 'mdeangelis-kross', '1.0.1' );

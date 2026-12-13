@@ -3,7 +3,7 @@
  * Plugin Name: mdeangelis-hero-carousel
  * Plugin URI:  https://mdeangelis.me
  * Description: Choose the photos shown by the home hero carousel: replace the default slides or prepend your own.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Update URI:        https://github.com/mich-de/mdeangelis-wp-plugins
  * Requires at least: 6.5
  * Requires PHP: 8.0
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MHS_HC_VERSION', '1.0.0' );
+define( 'MHS_HC_VERSION', '1.0.1' );
 define( 'MHS_HC_FILE', __FILE__ );
 define( 'MHS_HC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MHS_HC_URL', plugin_dir_url( __FILE__ ) );
@@ -44,4 +44,4 @@ function mdeangelis_hero_carousel_row_meta( array $links, string $file ): array 
 add_filter( 'plugin_row_meta', 'mdeangelis_hero_carousel_row_meta', 10, 2 );
 
 require_once __DIR__ . '/includes/github-updater.php';
-mdeangelis_github_updater_register( __FILE__, 'mdeangelis-hero-carousel', '1.0.0' );
+mdeangelis_github_updater_register( __FILE__, 'mdeangelis-hero-carousel', '1.0.1' );

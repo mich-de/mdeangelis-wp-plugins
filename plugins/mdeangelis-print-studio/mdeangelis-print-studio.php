@@ -3,7 +3,7 @@
  * Plugin Name: mdeangelis-print-studio
  * Plugin URI: https://mdeangelis.me
  * Description: Generatore stampa e PDF in admin per Biglietti da visita (85x55 mm o A4 x8), Brochure Alloggi, Welcome Book Casa, Cartelli Wi-Fi QR e Preventivi Soggiorno.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Update URI:        https://github.com/mich-de/mdeangelis-wp-plugins
  * Author: mdeangelis
  * Author URI: https://mdeangelis.me
@@ -816,4 +816,4 @@ function mdeangelis_print_studio_row_meta( array $links, string $file ): array {
 add_filter( 'plugin_row_meta', 'mdeangelis_print_studio_row_meta', 10, 2 );
 
 require_once __DIR__ . '/includes/github-updater.php';
-mdeangelis_github_updater_register( __FILE__, 'mdeangelis-print-studio', '1.0.0' );
+mdeangelis_github_updater_register( __FILE__, 'mdeangelis-print-studio', '1.0.1' );

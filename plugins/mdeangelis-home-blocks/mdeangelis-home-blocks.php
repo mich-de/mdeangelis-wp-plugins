@@ -3,7 +3,7 @@
  * Plugin Name: mdeangelis-home-blocks
  * Plugin URI: https://mdeangelis.me
  * Description: Abilita la modifica a blocchi Gutenberg della homepage mantenendo le sezioni dinamiche del tema.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Update URI:        https://github.com/mich-de/mdeangelis-wp-plugins
  * Author: mdeangelis
  * Author URI: https://mdeangelis.me
@@ -18,7 +18,7 @@
 
 defined('ABSPATH') || exit;
 
-define('MHS_HOME_BLOCKS_VERSION', '1.3.2');
+define('MHS_HOME_BLOCKS_VERSION', '1.3.3');
 define('MHS_HOME_BLOCKS_DIR', plugin_dir_path(__FILE__));
 define('MHS_HOME_BLOCKS_URL', plugin_dir_url(__FILE__));
 
@@ -395,4 +395,4 @@ function mdeangelis_home_blocks_row_meta(array $links, string $file): array
 add_filter('plugin_row_meta', 'mdeangelis_home_blocks_row_meta', 10, 2);
 
 require_once __DIR__ . '/includes/github-updater.php';
-mdeangelis_github_updater_register( __FILE__, 'mdeangelis-home-blocks', '1.3.2' );
+mdeangelis_github_updater_register( __FILE__, 'mdeangelis-home-blocks', '1.3.3' );

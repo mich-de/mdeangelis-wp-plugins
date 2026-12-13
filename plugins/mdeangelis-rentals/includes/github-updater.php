@@ -212,5 +212,18 @@ if ( ! function_exists( 'mdeangelis_github_updater_register' ) ) {
 			'file'    => $plugin_file,
 			'version' => $version,
 		);
+
+		// "Verifica aggiornamenti" link in the plugin row (Plugins screen):
+		// clears the manifest cache and forces a fresh update check.
+		add_filter(
+			'plugin_action_links_' . plugin_basename( $plugin_file ),
+			static function ( array $links ): array {
+				if ( current_user_can( 'update_plugins' ) ) {
+					$url     = wp_nonce_url( self_admin_url( 'update-core.php?force-check=1' ), 'upgrade-core' );
+					$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Verifica aggiornamenti', 'mdeangelis-updater' ) . '</a>';
+				}
+				return $links;
+			}
+		);
 	}
 }

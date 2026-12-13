@@ -3,7 +3,7 @@
  * Plugin Name: mdeangelis-navigation
  * Plugin URI:  https://mdeangelis.me
  * Description: Edit the header navigation and the footer link columns from Appearance → Menu e footer, in Italian and English.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Update URI:        https://github.com/mich-de/mdeangelis-wp-plugins
  * Requires at least: 6.5
  * Requires PHP: 8.0
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MHS_NAV_VERSION', '1.0.0' );
+define( 'MHS_NAV_VERSION', '1.0.1' );
 define( 'MHS_NAV_FILE', __FILE__ );
 define( 'MHS_NAV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MHS_NAV_URL', plugin_dir_url( __FILE__ ) );
@@ -43,4 +43,4 @@ function mdeangelis_navigation_row_meta( array $links, string $file ): array {
 add_filter( 'plugin_row_meta', 'mdeangelis_navigation_row_meta', 10, 2 );
 
 require_once __DIR__ . '/includes/github-updater.php';
-mdeangelis_github_updater_register( __FILE__, 'mdeangelis-navigation', '1.0.0' );
+mdeangelis_github_updater_register( __FILE__, 'mdeangelis-navigation', '1.0.1' );
