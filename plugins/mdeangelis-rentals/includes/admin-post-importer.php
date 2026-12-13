@@ -490,6 +490,7 @@ function mdeangelis_post_importer_parse_json(string $json_raw): array
             'categories' => $cats,
             'tags' => $tags,
             'meta' => isset($row['meta']) && is_array($row['meta']) ? $row['meta'] : array(),
+            'featured_image' => esc_url_raw((string) ($row['featured_image'] ?? $row['image'] ?? '')),
         );
     }
 
@@ -648,6 +649,29 @@ function mdeangelis_post_importer_execute(array $items, array $options): array
         }
 
         $post_id = (int) $result_id;
+
+        // Featured image / locandina: sideload from URL, set as thumbnail and
+        // prepend as first image block in the content (JSON field featured_image).
+        $featured_image = esc_url_raw((string) ($item['featured_image'] ?? ''));
+        if ('' !== $featured_image) {
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+            $attachment_id = media_sideload_image($featured_image, $post_id, $title, 'id');
+            if (!is_wp_error($attachment_id) && (int) $attachment_id > 0) {
+                set_post_thumbnail($post_id, (int) $attachment_id);
+                $img_url = wp_get_attachment_url((int) $attachment_id);
+                $current = (string) get_post_field('post_content', $post_id);
+                if ($img_url && false === strpos($current, $img_url)) {
+                    $block = '<!-- wp:image {"id":' . (int) $attachment_id . ',"sizeSlug":"large"} -->'
+                        . '<figure class="wp-block-image size-large"><img src="' . esc_url($img_url) . '" alt="' . esc_attr($title) . '" class="wp-image-' . (int) $attachment_id . '"/></figure>'
+                        . '<!-- /wp:image -->' . "\n\n";
+                    kses_remove_filters();
+                    wp_update_post(wp_slash(array('ID' => $post_id, 'post_content' => $block . $current)));
+                    kses_init_filters();
+                }
+            }
+        }
 
         // Categories.
         if (!empty($item['categories']) && is_array($item['categories'])) {
