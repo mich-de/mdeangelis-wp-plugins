@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T08:44:35Z",
-  "release_tag": "v2026.12.13-0844",
+  "generated_at": "2026-12-13T08:48:52Z",
+  "release_tag": "v2026.12.13-0848",
   "repository": "https://github.com/mich-de/mdeangelis-wp-plugins",
   "plugins": {
     "mdeangelis-hero-carousel": {
@@ -11,11 +11,11 @@
       "requires_php": "8.0",
       "tested": "6.8",
       "homepage": "https://github.com/mich-de/mdeangelis-wp-plugins",
-      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0844/mdeangelis-hero-carousel.zip",
-      "sha256": "69d2aa00e2ac4b716620a8c3055989d777dce4abb4454eedb72f0d9473c8213f",
-      "last_updated": "2026-12-13T08:44:35Z",
+      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0848/mdeangelis-hero-carousel.zip",
+      "sha256": "c92c027600850babc12af99a4401c3e4d0821b9e07710b762d9a92bff55a4317",
+      "last_updated": "2026-12-13T08:48:52Z",
       "description": "Choose the photos shown by the home hero carousel: replace the default slides or prepend your own.",
-      "changelog": "<p>Release <strong>v2026.12.13-0844</strong> (1.0.0).</p>"
+      "changelog": "<p>Release <strong>v2026.12.13-0848</strong> (1.0.0).</p>"
     },
     "mdeangelis-home-blocks": {
       "name": "mdeangelis-home-blocks",
@@ -25,11 +25,11 @@
       "requires_php": "8.0",
       "tested": "6.8",
       "homepage": "https://github.com/mich-de/mdeangelis-wp-plugins",
-      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0844/mdeangelis-home-blocks.zip",
-      "sha256": "a9941c9dd539354f5f853a4f6f93bb0cd1160ec7a6da1ddf7e51b3ee4fb4d553",
-      "last_updated": "2026-12-13T08:44:35Z",
+      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0848/mdeangelis-home-blocks.zip",
+      "sha256": "79f1af7887c43252b2fdb5e7bfab5297524dc4bc70c783ac844b5374c09d49e9",
+      "last_updated": "2026-12-13T08:48:52Z",
       "description": "Abilita la modifica a blocchi Gutenberg della homepage mantenendo le sezioni dinamiche del tema.",
-      "changelog": "<p>Release <strong>v2026.12.13-0844</strong> (1.3.2).</p>"
+      "changelog": "<p>Release <strong>v2026.12.13-0848</strong> (1.3.2).</p>"
     },
     "mdeangelis-kross": {
       "name": "mdeangelis-kross",
@@ -39,11 +39,11 @@
       "requires_php": "8.0",
       "tested": "6.8",
       "homepage": "https://github.com/mich-de/mdeangelis-wp-plugins",
-      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0844/mdeangelis-kross.zip",
-      "sha256": "9b66e7a7c78d579fad9b95a3cd81d51849b8dfeb06364f7f13d82580c78fb1c5",
-      "last_updated": "2026-12-13T08:44:35Z",
+      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0848/mdeangelis-kross.zip",
+      "sha256": "07bf6877f8ce416f9985c8e349de81fc12480b7adf32551b33e8fd568ed51edf",
+      "last_updated": "2026-12-13T08:48:52Z",
       "description": "Links the rental listings to the Kross Booking engine, shows the live price for the selected dates on the rental page, and powers the availability list behind /book/.",
-      "changelog": "<p>Release <strong>v2026.12.13-0844</strong> (1.0.0).</p>"
+      "changelog": "<p>Release <strong>v2026.12.13-0848</strong> (1.0.0).</p>"
     },
     "mdeangelis-navigation": {
       "name": "mdeangelis-navigation",
@@ -53,11 +53,11 @@
       "requires_php": "8.0",
       "tested": "6.8",
       "homepage": "https://github.com/mich-de/mdeangelis-wp-plugins",
-      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0844/mdeangelis-navigation.zip",
-      "sha256": "55e51e53550a897387a411e5227d37dbe8ba009a7918952379f0ebd9b6cd650d",
-      "last_updated": "2026-12-13T08:44:35Z",
+      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0848/mdeangelis-navigation.zip",
+      "sha256": "8a8490eed15ea1385ddd4742cbd26728b38d394e166aefacb6f99f1783bea524",
+      "last_updated": "2026-12-13T08:48:52Z",
       "description": "Edit the header navigation and the footer link columns from Appearance → Menu e footer, in Italian and English.",
-      "changelog": "<p>Release <strong>v2026.12.13-0844</strong> (1.0.0).</p>"
+      "changelog": "<p>Release <strong>v2026.12.13-0848</strong> (1.0.0).</p>"
     },
     "mdeangelis-print-studio": {
       "name": "mdeangelis-print-studio",
@@ -67,25 +67,25 @@
       "requires_php": "8.0",
       "tested": "6.8",
       "homepage": "https://github.com/mich-de/mdeangelis-wp-plugins",
-      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0844/mdeangelis-print-studio.zip",
-      "sha256": "e13a9bdc130e1b97554007dd682d9f9ca213fc2a81c5715dbea4842575fca69a",
-      "last_updated": "2026-12-13T08:44:35Z",
+      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0848/mdeangelis-print-studio.zip",
+      "sha256": "4d3a34633f5dae1ae5c864418deccb427ab3ca3dad16435a41eae678fbcbf05b",
+      "last_updated": "2026-12-13T08:48:52Z",
       "description": "Generatore stampa e PDF in admin per Biglietti da visita (85x55 mm o A4 x8), Brochure Alloggi, Welcome Book Casa, Cartelli Wi-Fi QR e Preventivi Soggiorno.",
-      "changelog": "<p>Release <strong>v2026.12.13-0844</strong> (1.0.0).</p>"
+      "changelog": "<p>Release <strong>v2026.12.13-0848</strong> (1.0.0).</p>"
     },
     "mdeangelis-rentals": {
       "name": "mdeangelis-rentals",
       "slug": "mdeangelis-rentals",
-      "version": "1.0.27",
+      "version": "1.0.28",
       "requires": "6.4",
       "requires_php": "8.0",
       "tested": "6.8",
       "homepage": "https://github.com/mich-de/mdeangelis-wp-plugins",
-      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0844/mdeangelis-rentals.zip",
-      "sha256": "68df90c66b697d346733da0194752317f6ae23ece31fe0a4841e64f92abf3764",
-      "last_updated": "2026-12-13T08:44:35Z",
+      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0848/mdeangelis-rentals.zip",
+      "sha256": "cc72a4989cf3bcea0101f914f61450c4cacbf5156db365aa556024b596c23c67",
+      "last_updated": "2026-12-13T08:48:52Z",
       "description": "Rental listings as a custom post type, bilingual meta, a REST payload that mirrors the static front-end data file, and a resumable JSON bundle importer.",
-      "changelog": "<p>Release <strong>v2026.12.13-0844</strong> (1.0.27).</p>"
+      "changelog": "<p>Release <strong>v2026.12.13-0848</strong> (1.0.28).</p>"
     },
     "mdeangelis-security-audit": {
       "name": "mdeangelis-security-audit",
@@ -95,11 +95,11 @@
       "requires_php": "8.0",
       "tested": "6.8",
       "homepage": "https://github.com/mich-de/mdeangelis-wp-plugins",
-      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0844/mdeangelis-security-audit.zip",
-      "sha256": "8d56b4a68d10e43e2395516bc0da12fd6d5998e1e319ac316f05d743d09d90c5",
-      "last_updated": "2026-12-13T08:44:35Z",
+      "package": "https://github.com/mich-de/mdeangelis-wp-plugins/releases/download/v2026.12.13-0848/mdeangelis-security-audit.zip",
+      "sha256": "a19292d51504583505f0da4df80f6cab3c6b08949a7dcd0ae9f3d94aad959fa2",
+      "last_updated": "2026-12-13T08:48:52Z",
       "description": "Audit di sicurezza non distruttivo in WP-Admin (configurazione, header HTTP/CSP, file esposti, analisi OWASP, hardening MHS/Kross/MCP, DNS/email), scansioni automatiche multi-email IT/EN, prompt pronto per agenti AI e fix guidati 1-click con backup.",
-      "changelog": "<p>Release <strong>v2026.12.13-0844</strong> (1.3.0).</p>"
+      "changelog": "<p>Release <strong>v2026.12.13-0848</strong> (1.3.0).</p>"
     }
   }
 }
