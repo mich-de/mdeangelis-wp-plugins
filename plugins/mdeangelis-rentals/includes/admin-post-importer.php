@@ -23,7 +23,7 @@ function mdeangelis_post_importer_menu(): void
         'edit.php',
         __('Importa articoli', 'mhs-rentals'),
         __('Importa articoli', 'mhs-rentals'),
-        'manage_options',
+        'publish_posts',
         'mdeangelis-import-posts',
         'mdeangelis_post_importer_render_page'
     );
@@ -35,7 +35,7 @@ add_action('admin_menu', 'mdeangelis_post_importer_menu');
  */
 function mdeangelis_post_importer_edit_button(): void
 {
-    if (!current_user_can('manage_options')) {
+    if (!current_user_can('publish_posts')) {
         return;
     }
 
@@ -1047,7 +1047,7 @@ add_action('admin_notices', 'mdeangelis_posts_duplicate_cleanup_notice');
  */
 function mdeangelis_post_importer_render_page(): void
 {
-    if (!current_user_can('manage_options')) {
+    if (!current_user_can('publish_posts')) {
         wp_die(esc_html__('Permessi insufficienti per importare articoli.', 'mhs-rentals'), 403);
     }
 
@@ -1060,7 +1060,7 @@ function mdeangelis_post_importer_render_page(): void
     $dry_run = false;
     $author_id = get_current_user_id();
 
-    if (isset($_POST['mdeangelis_merge_duplicates_submit'])) {
+    if (isset($_POST['mdeangelis_merge_duplicates_submit']) && current_user_can('manage_options')) {
         check_admin_referer('mdeangelis_merge_duplicate_posts', 'mdeangelis_merge_nonce');
         $merge_result = mdeangelis_merge_duplicate_posts_execute();
     }
@@ -1200,7 +1200,7 @@ function mdeangelis_post_importer_render_page(): void
             </div>
         <?php endif; ?>
 
-        <?php if ($dup_inspect['pending'] > 0) : ?>
+        <?php if ($dup_inspect['pending'] > 0 && current_user_can('manage_options')) : ?>
         <div id="mdeangelis-merge-duplicates" class="card" style="max-width:68rem;padding:16px 20px;margin:14px 0 20px;border-left:4px solid #d63638;">
             <h2 style="margin-top:0;">
                 <?php esc_html_e('Unisci articoli duplicati EN + IT (1-click)', 'mhs-rentals'); ?>
